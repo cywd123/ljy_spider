@@ -93,16 +93,16 @@ function read_subject() {   //读取所有题库： 期末考试（西医）、�
 
 function read_terms() {  //读取所有学期： 大一 大二
     sub = id("tv_tab_title").untilFind()
-    let targets = id("tv_tab_title").depth(25).find()
+    let targets = ThisPageFilter(className("android.widget.TextView").depth("25").id("com.lanjiyin.lanjiyin:id/tv_tab_title").find())
 
-    let visibleTargets = visibleFilter(targets)
+    let ThisPageFilters = targets
     //console.log("正在检测科目：")
 
-    for (let i = 0; i < visibleTargets.length; i++) {
+    for (let i = 0; i < ThisPageFilters.length; i++) {
         //console.log(visibleTargets[i].text())
 
-        let b = visibleTargets[i].bounds();
-        //console.log(b.top, b.bottom, b.left, b.right)
+        let b = ThisPageFilters[i].bounds();
+        console.log(ThisPageFilters[i].text())
 
         //visibleTargets[i].click()
         //sleep(2000)
@@ -327,7 +327,7 @@ function main() {
     //sim_click("医学细胞生物学", true)
     //item_layout()
 
-    console.log(main_fetch())
+    read_terms()
 
 }
 
