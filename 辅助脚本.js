@@ -303,13 +303,31 @@ function normal_fetch() {
     return test;
 }
 
+function main_fetch() {
+
+    if (id("com.lanjiyin.lanjiyin:id/rl_selection").exists()) {
+        console.log("带有下拉框的题目")
+        if (id("com.lanjiyin.lanjiyin:id/tv_cailiao").exists()){
+            console.log("A3A4题目")
+            return multi_A3A4_fetch()
+        }else{
+            console.log("B题目")
+            return multi_B_fetch()
+        }
+    } else {
+        console.log("普通题目")
+        return normal_fetch()
+    }
+}
+
+
 function main() {
     //close_ad()
     //read_terms()
     //sim_click("医学细胞生物学", true)
     //item_layout()
 
-    console.log(multi_A3A4_fetch())
+    console.log(main_fetch())
 
 }
 
