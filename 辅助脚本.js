@@ -154,59 +154,24 @@ function get_item(fullid) {
 
 }
 
+function mapping_dict() {
+    return {
+        cls: "com.lanjiyin.lanjiyin:id/tv_one_title",
+        unit: "com.lanjiyin.lanjiyin:id/tv_child_title",
+        mode: "com.lanjiyin.lanjiyin:id/tv_question_type",
+        test: "com.lanjiyin.lanjiyin:id/tv_question_title",
+        option: "com.lanjiyin.lanjiyin:id/item_tv_content",
+        answer: "com.lanjiyin.lanjiyin:id/tv_answer_name",
+        nine_point: "com.lanjiyin.lanjiyin:id/tv_restore",
+        ten_point: "com.lanjiyin.lanjiyin:id/tv_recovery",
+        discuss: "com.lanjiyin.lanjiyin:id/tv_explain",
+        last_update: "com.lanjiyin.lanjiyin:id/tv_question_time",
+        numb: "com.lanjiyin.lanjiyin:id/tv_progress_current",
+        unit_all_numb: "com.lanjiyin.lanjiyin:id/tv_progress_max",
 
-function get_cls() {   //获取科目
-    return get_item("com.lanjiyin.lanjiyin:id/tv_one_title")
+    }
 }
 
-function get_unit() { //获取单元
-    return get_item("com.lanjiyin.lanjiyin:id/tv_child_title")
-}
-
-function get_mode() {  //获取题型
-    return get_item("com.lanjiyin.lanjiyin:id/tv_question_type")
-}
-
-
-function get_test() {  //获取题目
-    return get_item("com.lanjiyin.lanjiyin:id/tv_question_title")
-}
-
-
-function get_option() {
-    return get_item("com.lanjiyin.lanjiyin:id/item_tv_content")
-}
-
-
-function get_answer() {  //获取正确答案
-    return get_item("com.lanjiyin.lanjiyin:id/tv_answer_name")
-}
-
-function get_10_point() {  //获取十版解析
-    return get_item("com.lanjiyin.lanjiyin:id/tv_recovery")
-}
-
-function get_9_point() {  //获取九版解析
-    return get_item("com.lanjiyin.lanjiyin:id/tv_restore")
-}
-
-function get_discuss() {  //获取讨论解析
-    return get_item("com.lanjiyin.lanjiyin:id/tv_explain")
-}
-
-function get_last_update() {  //获取最后更新时间
-    return get_item("com.lanjiyin.lanjiyin:id/tv_question_time")
-}
-
-
-
-function get_numb() {
-    return get_item("com.lanjiyin.lanjiyin:id/tv_progress_current")
-}
-
-function get_unit_all_numb() {
-    return get_item("com.lanjiyin.lanjiyin:id/tv_progress_max")
-}
 
 function getFormattedTimestamp() {
     const now = new Date();
@@ -225,18 +190,18 @@ function fetch() {
     let timestamp = getFormattedTimestamp();
     let test = {
         name: timestamp,
-        cls: get_cls(),
-        unit: get_unit(),
-        mode: get_mode(),
-        test: get_test(),
-        option: get_option(),
-        answer: get_answer(),
-        nine_point: get_9_point(),
-        ten_point: get_10_point(),
-        discuss: get_discuss(),
-        last_update: get_last_update(),
-        numb: get_numb(),
-        all_numb: get_unit_all_numb(),
+        cls: get_item(mapping_dict()['cls']),
+        unit: get_item(mapping_dict()['unit']),
+        mode: get_item(mapping_dict()['mode']),
+        test: get_item(mapping_dict()['test']),
+        option: get_item(mapping_dict()['option']),
+        answer: get_item(mapping_dict()['answer']),
+        nine_point: get_item(mapping_dict()['nine_point']),
+        ten_point: get_item(mapping_dict()['ten_point']),
+        discuss: get_item(mapping_dict()['discuss']),
+        last_update: get_item(mapping_dict()['last_update']),
+        numb: get_item(mapping_dict()['numb']),
+        all_numb: get_item(mapping_dict()['unit_all_numb']),
     };
     return test;
 }
