@@ -1,0 +1,243 @@
+//app.launchApp("蓝基因");
+//files.create("/sdcard/tests/");
+
+function close_ad() {   //关闭开屏广告
+    if (id("close").exists()) {
+        console.log("Close AD")
+        id("close").findOne().click()
+    }
+    if (id("tv_close").exists()) {
+        console.log("Close tv_close")
+        id("tv_close").findOne().click()
+    }
+    if (id("home_right_close_img").exists()) {
+        console.log("Close home_right_close_img")
+        id("home_right_close_img").findOne().click()
+    }
+
+}
+
+function exit() {   //关闭蓝基因
+    app.openAppSetting(app.getPackageName("蓝基因"))
+    text("强行停止").findOne().click()
+    text("确定").findOne().click()
+    sleep(3000)
+}
+
+function start() {   //启动蓝基因,3秒后关闭广告
+    app.launchApp("蓝基因")
+    sleep(3000)
+    close_ad()
+
+}
+
+function visibleFilter(targets) {   //过滤可见控件
+    if (targets.length == 0) {
+        return []
+    }
+
+    let visibleTargets = targets.filter(target => {
+        let b = target.bounds();
+        return b.centerY() > 0 && b.centerY() < device.height && b.centerX() > 0 && b.centerX() < device.width;
+    });
+    return visibleTargets
+
+}
+
+function ThisPageFilter(input) {   //过滤可见控件
+    if (input.length == 0) {
+        return []
+    }
+    let ThisPageFilters = input.filter(target => {
+        let b = target.bounds();
+        return b.centerX() > 0 && b.centerX() < device.width;
+    });
+
+    console.log("原始控件数量：", input.length)
+    console.log("当前页面可见控件数量：", ThisPageFilters.length)
+    return ThisPageFilters
+
+}
+
+function read_subject() {   //读取所有题库： 期末考试（西医）、水平测试
+    sub = id("tv_tab_title").untilFind()
+    let targets = id("tv_tab_title").depth(14).find()
+
+    console.log("正在检测科目：")
+    for (let i = 0; i < targets.length; i++) {
+        console.log(targets[i].text())
+    }
+}
+
+function read_terms() {  //读取所有学期： 大一 大二
+    sub = id("tv_tab_title").untilFind()
+    let targets = id("tv_tab_title").depth(25).find()
+
+    let visibleTargets = visibleFilter(targets)
+    console.log("正在检测科目：")
+
+    for (let i = 0; i < visibleTargets.length; i++) {
+        console.log(visibleTargets[i].text())
+
+        let b = visibleTargets[i].bounds();
+        console.log(b.top, b.bottom, b.left, b.right)
+
+        //visibleTargets[i].click()
+        //sleep(2000)
+    }
+}
+
+function sim_click(txt, need_swap = false) {    //模拟点击
+    if (!need_swap) {
+        let btn = text(txt).exists() ? visibleFilter(text(txt).find())[0] : false
+        if (btn) {
+            //console.log(btn)
+            let b = btn.bounds();
+            click(b.centerX(), b.centerY());
+            console.log("点击成功")
+            return true
+        }
+        else {
+            console.log("未找到按钮")
+            return false
+        }
+    } else {
+        const maxTry = 20;
+        let count = 0;
+        while (count < maxTry) {
+            let btn = text(txt).findOnce();
+            if (btn) {
+                let b = btn.bounds();
+                // 检查控件是否在可见屏幕内（上下边界在屏幕范围内）
+                if (b.top < device.height && b.bottom > 0) {
+                    click(b.centerX(), b.centerY());
+                    console.log("点击成功");
+                    return true
+                }
+            }
+            // 未找到可见控件则滑动
+            swipe(device.width / 2, device.height * 0.8, device.width / 2, device.height * 0.3, 500);
+            count++;
+            sleep(1000); // 增加等待时间，确保控件加载
+        }
+        if (count >= maxTry) {
+            console.log("未找到目标")
+            reset()
+            return false
+        }
+        console.log(count >= maxTry ? "未找到目标" : "完成");
+    }
+}
+
+/*
+function item_layout() {
+    let item = className("android.widget.LinearLayout").depth(36).find()
+    item = item.filter(item => {
+        let b = item.bounds()
+        return b.left > 0 && b.right < device.width
+    })
+
+    console.log(item.length)
+}
+*/
+
+
+function get_cls() {   //获取科目
+    var x = ThisPageFilter(className("android.widget.TextView").depth(11).find())
+
+    for (let i = 0; i < x.length; i++) {
+        console.log(i, x[i].text())
+    }  //*/
+    outid = 1
+    console.log(x[outid].text(), "\n")
+    return x[outid].text()
+}
+
+function get_unit() { //获取单元
+    var x = ThisPageFilter(className("android.widget.TextView").depth(9).find())
+
+    for (let i = 0; i < x.length; i++) {
+        console.log(i, x[i].text())
+    }
+
+    outid = 0
+    console.log(x[outid].text(), "\n")
+    return x[outid].text()
+}
+
+function get_mode() {  //获取题型
+    var x = ThisPageFilter(className("android.widget.TextView").depth(21).find())
+    for (let i = 0; i < x.length; i++) {
+        console.log(i, x[i].text())
+    }
+    outid = 1
+
+    console.log(x[outid].text(), "\n")
+    return x[outid].text()
+}
+
+
+function get_test() {  //获取题目
+    var x = ThisPageFilter(className("android.widget.TextView").depth(18).find())
+
+    for (let i = 0; i < x.length; i++) {
+        console.log(i, x[i].text())
+    }
+    //*/
+    outid = 0
+    console.log(x[outid].text())
+    return x[outid].text()
+}
+
+function get_answer() {  //获取正确答案
+    var x = ThisPageFilter(className("android.widget.TextView").depth(20).find())
+    /*
+    for (let i = 0; i < x.length; i++) {
+        console.log(i, x[i].text())
+    }
+    //*/
+    outid = 1
+    console.log(x[outid].text().match(/[A-Z]/g)?.join(''))
+    return x[outid].text().match(/[A-Z]/g)?.join('')
+}
+
+function get_option() {
+    /*
+    let options = [];
+    
+    var x = ThisPageFilter(className("android.widget.LinearLayout").find())
+
+    for (let i = 0; i < x.length; i++) {
+        console.log(i, x[i].text())
+    }
+
+    console.log(x[1].text())
+    return x[1].text()
+
+    return options;
+
+    //*/
+
+    console.log(id("lt_view").find())
+}
+
+
+function main() {
+    //close_ad()
+    //read_terms()
+    //sim_click("医学细胞生物学", true)
+    //item_layout()
+
+    /*
+    get_cls()
+    get_unit()
+    get_mode()
+    get_test()
+    get_answer()
+    //*/
+
+    get_option()
+
+}
+
+main()
