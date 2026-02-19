@@ -156,22 +156,43 @@ function get_item(fullid) {
 
 function mapping_dict() {
     return {
-        cls: "com.lanjiyin.lanjiyin:id/tv_one_title",
-        unit: "com.lanjiyin.lanjiyin:id/tv_child_title",
-        mode: "com.lanjiyin.lanjiyin:id/tv_question_type",
-        test: "com.lanjiyin.lanjiyin:id/tv_question_title",
-        option: "com.lanjiyin.lanjiyin:id/item_tv_content",
-        answer: "com.lanjiyin.lanjiyin:id/tv_answer_name",
-        nine_point: "com.lanjiyin.lanjiyin:id/tv_restore",
-        ten_point: "com.lanjiyin.lanjiyin:id/tv_recovery",
-        discuss: "com.lanjiyin.lanjiyin:id/tv_explain",
-        last_update: "com.lanjiyin.lanjiyin:id/tv_question_time",
-        numb: "com.lanjiyin.lanjiyin:id/tv_progress_current",
-        unit_all_numb: "com.lanjiyin.lanjiyin:id/tv_progress_max",
-
+        single: {
+            cls: "com.lanjiyin.lanjiyin:id/tv_one_title",
+            unit: "com.lanjiyin.lanjiyin:id/tv_child_title",
+            mode: "com.lanjiyin.lanjiyin:id/tv_question_type",
+            test: "com.lanjiyin.lanjiyin:id/tv_question_title",
+            option: "com.lanjiyin.lanjiyin:id/item_tv_content",
+            answer: "com.lanjiyin.lanjiyin:id/tv_answer_name",
+            nine_point: "com.lanjiyin.lanjiyin:id/tv_restore",
+            ten_point: "com.lanjiyin.lanjiyin:id/tv_recovery",
+            discuss: "com.lanjiyin.lanjiyin:id/tv_explain",
+            last_update: "com.lanjiyin.lanjiyin:id/tv_question_time",
+            numb: "com.lanjiyin.lanjiyin:id/tv_progress_current",
+            unit_all_numb: "com.lanjiyin.lanjiyin:id/tv_progress_max",
+        },
+        multi: {
+            cls: "com.lanjiyin.lanjiyin:id/tv_one_title",
+            unit: "com.lanjiyin.lanjiyin:id/tv_child_title",
+            mode: "com.lanjiyin.lanjiyin:id/tv_question_type",
+            test: "com.lanjiyin.lanjiyin:id/tv_question_title",
+        }
     }
 }
 
+function multi_fetch() {
+    //console.log("开始拉取");
+    let timestamp = getFormattedTimestamp();
+    let test = {
+        name: timestamp,
+        cls: get_item(mapping_dict()['multi']['cls']),
+        unit: get_item(mapping_dict()['multi']['unit']),
+        mode: get_item(mapping_dict()['multi']['mode']),
+        test: get_item(mapping_dict()['multi']['test']),
+
+
+    };
+    return test;
+}
 
 function getFormattedTimestamp() {
     const now = new Date();
@@ -185,23 +206,23 @@ function getFormattedTimestamp() {
     return `${year}-${month}-${day}-${hours}-${minutes}-${seconds}-${milliseconds}`;
 }
 
-function fetch() {
+function single_fetch() {
     //console.log("开始拉取");
     let timestamp = getFormattedTimestamp();
     let test = {
         name: timestamp,
-        cls: get_item(mapping_dict()['cls']),
-        unit: get_item(mapping_dict()['unit']),
-        mode: get_item(mapping_dict()['mode']),
-        test: get_item(mapping_dict()['test']),
-        option: get_item(mapping_dict()['option']),
-        answer: get_item(mapping_dict()['answer']),
-        nine_point: get_item(mapping_dict()['nine_point']),
-        ten_point: get_item(mapping_dict()['ten_point']),
-        discuss: get_item(mapping_dict()['discuss']),
-        last_update: get_item(mapping_dict()['last_update']),
-        numb: get_item(mapping_dict()['numb']),
-        all_numb: get_item(mapping_dict()['unit_all_numb']),
+        cls: get_item(mapping_dict()['single']['cls']),
+        unit: get_item(mapping_dict()['single']['unit']),
+        mode: get_item(mapping_dict()['single']['mode']),
+        test: get_item(mapping_dict()['single']['test']),
+        option: get_item(mapping_dict()['single']['option']),
+        answer: get_item(mapping_dict()['single']['answer']).match(/[A-Z]/g)?.join(''),
+        nine_point: get_item(mapping_dict()['single']['nine_point']),
+        ten_point: get_item(mapping_dict()['single']['ten_point']),
+        discuss: get_item(mapping_dict()['single']['discuss']),
+        last_update: get_item(mapping_dict()['single']['last_update']).replace("内容持续校对升级，最近更新时间：", ""),
+        numb: get_item(mapping_dict()['single']['numb']).replace(" ", "").split("/")[0],
+        all_numb: get_item(mapping_dict()['single']['unit_all_numb']).replace(" ", "").split("/")[1],
     };
     return test;
 }
@@ -212,7 +233,7 @@ function main() {
     //sim_click("医学细胞生物学", true)
     //item_layout()
 
-    console.log(fetch())
+    console.log(multi_fetch())
 
 
 }
