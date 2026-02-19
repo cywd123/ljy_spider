@@ -150,144 +150,62 @@ function get_item(fullid) {
     for (let i = 0; i < x.length; i++) {
         items.push(x[i].text())
     }
-    return items
+    return items.length > 1 ? items : items[0]
 
 }
 
 
 function get_cls() {   //获取科目
-    var x = ThisPageFilter(className("android.widget.TextView").id("com.lanjiyin.lanjiyin:id/tv_one_title").find())
-    if (x.length == 0) {
-        return ""
-    }
-    outid = 0
-    //console.log(x[outid].text(), "\n")
-    return x[outid].text()
+    return get_item("com.lanjiyin.lanjiyin:id/tv_one_title")
 }
 
 function get_unit() { //获取单元
-    var x = ThisPageFilter(className("android.widget.TextView").id("com.lanjiyin.lanjiyin:id/tv_child_title").find())
-    if (x.length == 0) {
-        return ""
-    }
-
-    outid = 0
-    //console.log(x[outid].text(), "\n")
-    return x[outid].text()
+    return get_item("com.lanjiyin.lanjiyin:id/tv_child_title")
 }
 
 function get_mode() {  //获取题型
-    var x = ThisPageFilter(className("android.widget.TextView").id("com.lanjiyin.lanjiyin:id/tv_question_type").find())
-    if (x.length == 0) {
-        return ""
-    }
-    outid = 0
-
-    //console.log(x[outid].text(), "\n")
-    return x[outid].text()
+    return get_item("com.lanjiyin.lanjiyin:id/tv_question_type")
 }
 
 
 function get_test() {  //获取题目
-    var x = ThisPageFilter(className("android.widget.TextView").id("com.lanjiyin.lanjiyin:id/tv_question_title").find())
-    if (x.length == 0) {
-        return ""
-    }
-    //*/
-    outid = 0
-    //console.log(x[outid].text(), "\n")
-    return x[outid].text()
+    return get_item("com.lanjiyin.lanjiyin:id/tv_question_title")
 }
 
 
 function get_option() {
-    let options = [];
-    var x = ThisPageFilter(className("android.widget.TextView").id("com.lanjiyin.lanjiyin:id/item_tv_content").find())
-    if (x.length == 0) {
-        return ""
-    }
-    for (let i = 0; i < x.length; i++) {
-        options.push(x[i].text())
-    }
-    //console.log(options)
-    return options
+    return get_item("com.lanjiyin.lanjiyin:id/item_tv_content")
 }
 
 
 function get_answer() {  //获取正确答案
-    var x = ThisPageFilter(className("android.widget.TextView").id("com.lanjiyin.lanjiyin:id/tv_answer_name").find())
-    if (x.length == 0) {
-        return ""
-    }
-    outid = 0
-    //console.log(x[outid].text().match(/[A-Z]/g)?.join(''), "\n")
-    return x[outid].text().match(/[A-Z]/g)?.join('')
+    return get_item("com.lanjiyin.lanjiyin:id/tv_answer_name")
 }
 
 function get_10_point() {  //获取十版解析
-    var x = ThisPageFilter(className("android.widget.TextView").id("com.lanjiyin.lanjiyin:id/tv_recovery").find())
-    if (x.length == 0) {
-        return ""
-    }
-    outid = 0
-    //console.log(x[outid].text(), "\n")
-    return x[outid].text()
+    return get_item("com.lanjiyin.lanjiyin:id/tv_recovery")
 }
 
 function get_9_point() {  //获取九版解析
-    var x = ThisPageFilter(className("android.widget.TextView").id("com.lanjiyin.lanjiyin:id/tv_restore").find())
-    if (x.length == 0) {
-        return ""
-    }
-    outid = 0
-    //console.log(x[outid].text(), "\n")
-    return x[outid].text()
+    return get_item("com.lanjiyin.lanjiyin:id/tv_restore")
 }
 
 function get_discuss() {  //获取讨论解析
-    var x = ThisPageFilter(className("android.widget.TextView").id("com.lanjiyin.lanjiyin:id/tv_explain").find())
-    if (x.length == 0) {
-        return ""
-    }
-    outid = 0
-    //console.log(x[outid].text(), "\n")
-    return x[outid].text()
+    return get_item("com.lanjiyin.lanjiyin:id/tv_explain")
 }
 
 function get_last_update() {  //获取最后更新时间
-    var x = ThisPageFilter(className("android.widget.TextView").id("com.lanjiyin.lanjiyin:id/tv_question_time").find())
-    if (x.length == 0) {
-        return ""
-    }
-    outid = 0
-    //console.log(x[outid].text().replace("内容持续校对升级，最近更新时间：", ""), "\n")
-    return x[outid].text().replace("内容持续校对升级，最近更新时间：", "")
+    return get_item("com.lanjiyin.lanjiyin:id/tv_question_time")
 }
 
 
 
 function get_numb() {
-    var x = ThisPageFilter(className("android.widget.TextView").id("com.lanjiyin.lanjiyin:id/tv_progress_current").find())
-    if (x.length == 0) {
-        return ""
-    }
-    outid = 0
-    //console.log(x[outid].text().replace(" ", "").split("/")[0], "\n")
-    return x[outid].text().replace(" ", "").split("/")[0]
-
-
+    return get_item("com.lanjiyin.lanjiyin:id/tv_progress_current")
 }
 
 function get_unit_all_numb() {
-    var x = ThisPageFilter(className("android.widget.TextView").id("com.lanjiyin.lanjiyin:id/tv_progress_max").find())
-    if (x.length == 0) {
-        return ""
-    }
-    outid = 0
-    //console.log(x[outid].text().replace(" ", "").split("/")[1], "\n")
-    return x[outid].text().replace(" ", "").split("/")[1]
-
-
+    return get_item("com.lanjiyin.lanjiyin:id/tv_progress_max")
 }
 
 function getFormattedTimestamp() {
