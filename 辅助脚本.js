@@ -190,7 +190,7 @@ function mapping_dict() {
             discuss: "com.lanjiyin.lanjiyin:id/tv_explain",
             last_update: "com.lanjiyin.lanjiyin:id/tv_question_time",
             numb: "com.lanjiyin.lanjiyin:id/tv_progress_current",
-            unit_all_numb: "com.lanjiyin.lanjiyin:id/tv_progress_max",
+            all_numb: "com.lanjiyin.lanjiyin:id/tv_progress_max",
         },
         multi_B: {
             cls: "com.lanjiyin.lanjiyin:id/tv_one_title",
@@ -204,10 +204,49 @@ function mapping_dict() {
             discuss: "com.lanjiyin.lanjiyin:id/tv_explain",
             last_update: "com.lanjiyin.lanjiyin:id/tv_question_time",
             numb: "com.lanjiyin.lanjiyin:id/tv_progress_current",
-            unit_all_numb: "com.lanjiyin.lanjiyin:id/tv_progress_max",
+            all_numb: "com.lanjiyin.lanjiyin:id/tv_progress_max",
+        },
+        multi_A3A4: {
+            cls: "com.lanjiyin.lanjiyin:id/tv_one_title",
+            unit: "com.lanjiyin.lanjiyin:id/tv_child_title",
+            mode: "com.lanjiyin.lanjiyin:id/tv_question_type",
+            main_test: "com.lanjiyin.lanjiyin:id/tv_cailiao",
+            sub_test: "com.lanjiyin.lanjiyin:id/tv_question_title",
+            option: "com.lanjiyin.lanjiyin:id/item_tv_content",
+            answer: "com.lanjiyin.lanjiyin:id/tv_answer_name",
+            nine_point: "com.lanjiyin.lanjiyin:id/tv_restore",
+            ten_point: "com.lanjiyin.lanjiyin:id/tv_recovery",
+            discuss: "com.lanjiyin.lanjiyin:id/tv_explain",
+            last_update: "com.lanjiyin.lanjiyin:id/tv_question_time",
+            numb: "com.lanjiyin.lanjiyin:id/tv_progress_current",
+            all_numb: "com.lanjiyin.lanjiyin:id/tv_progress_max",
+
         }
     }
 }
+function multi_A3A4_fetch() {
+    //console.log("开始拉取");
+    let timestamp = getFormattedTimestamp();
+    let test = {
+        name: timestamp,
+        cls: get_item(mapping_dict()['multi_A3A4']['cls']),
+        unit: get_item(mapping_dict()['multi_A3A4']['unit']),
+        mode: get_item(mapping_dict()['multi_A3A4']['mode']),
+        main_test: get_item(mapping_dict()['multi_A3A4']['main_test']),
+        sub_test: get_item(mapping_dict()['multi_A3A4']['sub_test']),
+        option: get_item(mapping_dict()['multi_A3A4']['option']),
+        answer: get_item(mapping_dict()['multi_A3A4']['answer']),
+        nine_point: get_item(mapping_dict()['multi_A3A4']['nine_point']),
+        ten_point: get_item(mapping_dict()['multi_A3A4']['ten_point']),
+        discuss: get_item(mapping_dict()['multi_A3A4']['discuss']),
+        last_update: get_item(mapping_dict()['multi_A3A4']['last_update']).replace("内容持续校对升级，最近更新时间：", ""),
+        numb: get_item(mapping_dict()['multi_A3A4']['numb']).replace(" ", "").split("/")[0],
+        all_numb: get_item(mapping_dict()['multi_A3A4']['all_numb']).replace(" ", "").split("/")[1],
+
+    };
+    return test;
+}
+
 
 function multi_B_fetch() {
     //console.log("开始拉取");
@@ -225,7 +264,7 @@ function multi_B_fetch() {
         discuss: get_item(mapping_dict()['multi_B']['discuss']),
         last_update: get_item(mapping_dict()['multi_B']['last_update']).replace("内容持续校对升级，最近更新时间：", ""),
         numb: get_item(mapping_dict()['multi_B']['numb']).replace(" ", "").split("/")[0],
-        all_numb: get_item(mapping_dict()['multi_B']['unit_all_numb']).replace(" ", "").split("/")[1],
+        all_numb: get_item(mapping_dict()['multi_B']['all_numb']).replace(" ", "").split("/")[1],
 
     };
     return test;
@@ -259,7 +298,7 @@ function normal_fetch() {
         discuss: get_item(mapping_dict()['normal']['discuss']),
         last_update: get_item(mapping_dict()['normal']['last_update']).replace("内容持续校对升级，最近更新时间：", ""),
         numb: get_item(mapping_dict()['normal']['numb']).replace(" ", "").split("/")[0],
-        all_numb: get_item(mapping_dict()['normal']['unit_all_numb']).replace(" ", "").split("/")[1],
+        all_numb: get_item(mapping_dict()['normal']['all_numb']).replace(" ", "").split("/")[1],
     };
     return test;
 }
@@ -270,7 +309,8 @@ function main() {
     //sim_click("医学细胞生物学", true)
     //item_layout()
 
-    console.log(multi_B_fetch())
+    console.log(multi_A3A4_fetch())
 
 }
-main()
+
+main();
