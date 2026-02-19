@@ -32,15 +32,27 @@ function start() {   //启动蓝基因,3秒后关闭广告
 }
 
 function visibleFilter(targets) {   //过滤可见控件
-    if (targets.length == 0) {
+    if (input.length == 0) {
         return []
     }
-
-    let visibleTargets = targets.filter(target => {
+    let ThisPageFilters = input.filter(target => {
         let b = target.bounds();
-        return b.centerY() > 0 && b.centerY() < device.height && b.centerX() > 0 && b.centerX() < device.width;
+        let tmp = b.centerX() > 0 && b.centerX() < device.width && b.centerY() > 0 && b.centerY() < device.height
+
+        if (!tmp) {
+            return false
+        }
+
+        let root = target
+        while (root && !root.isScrollable() && root.parent()) {
+            root = root.parent();
+        }
+        return tmp && root.visibleToUser();
     });
-    return visibleTargets
+
+    //console.log("原始控件数量：", input.length)
+    //console.log("当前页面可见控件数量：", ThisPageFilters.length)
+    return ThisPageFilters
 
 }
 
@@ -50,7 +62,17 @@ function ThisPageFilter(input) {   //过滤可见控件
     }
     let ThisPageFilters = input.filter(target => {
         let b = target.bounds();
-        return b.centerX() > 0 && b.centerX() < device.width;
+        let tmp = b.centerX() > 0 && b.centerX() < device.width
+
+        if (!tmp) {
+            return false
+        }
+
+        let root = target
+        while (root && !root.isScrollable() && root.parent()) {
+            root = root.parent();
+        }
+        return tmp && root.visibleToUser();
     });
 
     //console.log("原始控件数量：", input.length)
@@ -156,7 +178,7 @@ function get_item(fullid) {
 
 function mapping_dict() {
     return {
-        single: {
+        normal: {
             cls: "com.lanjiyin.lanjiyin:id/tv_one_title",
             unit: "com.lanjiyin.lanjiyin:id/tv_child_title",
             mode: "com.lanjiyin.lanjiyin:id/tv_question_type",
@@ -170,25 +192,40 @@ function mapping_dict() {
             numb: "com.lanjiyin.lanjiyin:id/tv_progress_current",
             unit_all_numb: "com.lanjiyin.lanjiyin:id/tv_progress_max",
         },
-        multi: {
+        multi_B: {
             cls: "com.lanjiyin.lanjiyin:id/tv_one_title",
             unit: "com.lanjiyin.lanjiyin:id/tv_child_title",
             mode: "com.lanjiyin.lanjiyin:id/tv_question_type",
             test: "com.lanjiyin.lanjiyin:id/tv_question_title",
+            option: "com.lanjiyin.lanjiyin:id/tv_option",
+            answer: "com.lanjiyin.lanjiyin:id/tv_answer_name",
+            nine_point: "com.lanjiyin.lanjiyin:id/tv_restore",
+            ten_point: "com.lanjiyin.lanjiyin:id/tv_recovery",
+            discuss: "com.lanjiyin.lanjiyin:id/tv_explain",
+            last_update: "com.lanjiyin.lanjiyin:id/tv_question_time",
+            numb: "com.lanjiyin.lanjiyin:id/tv_progress_current",
+            unit_all_numb: "com.lanjiyin.lanjiyin:id/tv_progress_max",
         }
     }
 }
 
-function multi_fetch() {
+function multi_B_fetch() {
     //console.log("开始拉取");
     let timestamp = getFormattedTimestamp();
     let test = {
         name: timestamp,
-        cls: get_item(mapping_dict()['multi']['cls']),
-        unit: get_item(mapping_dict()['multi']['unit']),
-        mode: get_item(mapping_dict()['multi']['mode']),
-        test: get_item(mapping_dict()['multi']['test']),
-
+        cls: get_item(mapping_dict()['multi_B']['cls']),
+        unit: get_item(mapping_dict()['multi_B']['unit']),
+        mode: get_item(mapping_dict()['multi_B']['mode']),
+        test: get_item(mapping_dict()['multi_B']['test']),
+        option: get_item(mapping_dict()['multi_B']['option']),
+        answer: get_item(mapping_dict()['multi_B']['answer']).match(/[A-Z]/g)?.join(''),
+        nine_point: get_item(mapping_dict()['multi_B']['nine_point']),
+        ten_point: get_item(mapping_dict()['multi_B']['ten_point']),
+        discuss: get_item(mapping_dict()['multi_B']['discuss']),
+        last_update: get_item(mapping_dict()['multi_B']['last_update']).replace("内容持续校对升级，最近更新时间：", ""),
+        numb: get_item(mapping_dict()['multi_B']['numb']).replace(" ", "").split("/")[0],
+        all_numb: get_item(mapping_dict()['multi_B']['unit_all_numb']).replace(" ", "").split("/")[1],
 
     };
     return test;
@@ -206,23 +243,23 @@ function getFormattedTimestamp() {
     return `${year}-${month}-${day}-${hours}-${minutes}-${seconds}-${milliseconds}`;
 }
 
-function single_fetch() {
+function normal_fetch() {
     //console.log("开始拉取");
     let timestamp = getFormattedTimestamp();
     let test = {
         name: timestamp,
-        cls: get_item(mapping_dict()['single']['cls']),
-        unit: get_item(mapping_dict()['single']['unit']),
-        mode: get_item(mapping_dict()['single']['mode']),
-        test: get_item(mapping_dict()['single']['test']),
-        option: get_item(mapping_dict()['single']['option']),
-        answer: get_item(mapping_dict()['single']['answer']).match(/[A-Z]/g)?.join(''),
-        nine_point: get_item(mapping_dict()['single']['nine_point']),
-        ten_point: get_item(mapping_dict()['single']['ten_point']),
-        discuss: get_item(mapping_dict()['single']['discuss']),
-        last_update: get_item(mapping_dict()['single']['last_update']).replace("内容持续校对升级，最近更新时间：", ""),
-        numb: get_item(mapping_dict()['single']['numb']).replace(" ", "").split("/")[0],
-        all_numb: get_item(mapping_dict()['single']['unit_all_numb']).replace(" ", "").split("/")[1],
+        cls: get_item(mapping_dict()['normal']['cls']),
+        unit: get_item(mapping_dict()['normal']['unit']),
+        mode: get_item(mapping_dict()['normal']['mode']),
+        test: get_item(mapping_dict()['normal']['test']),
+        option: get_item(mapping_dict()['normal']['option']),
+        answer: get_item(mapping_dict()['normal']['answer']).match(/[A-Z]/g)?.join(''),
+        nine_point: get_item(mapping_dict()['normal']['nine_point']),
+        ten_point: get_item(mapping_dict()['normal']['ten_point']),
+        discuss: get_item(mapping_dict()['normal']['discuss']),
+        last_update: get_item(mapping_dict()['normal']['last_update']).replace("内容持续校对升级，最近更新时间：", ""),
+        numb: get_item(mapping_dict()['normal']['numb']).replace(" ", "").split("/")[0],
+        all_numb: get_item(mapping_dict()['normal']['unit_all_numb']).replace(" ", "").split("/")[1],
     };
     return test;
 }
@@ -233,8 +270,7 @@ function main() {
     //sim_click("医学细胞生物学", true)
     //item_layout()
 
-    console.log(multi_fetch())
-
+    console.log(multi_B_fetch())
 
 }
 main()
