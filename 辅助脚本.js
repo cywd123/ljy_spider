@@ -82,27 +82,19 @@ function ThisPageFilter(input) {   //过滤可见控件
 }
 
 function read_subject() {   //读取所有题库： 期末考试（西医）、水平测试
-    sub = id("tv_tab_title").untilFind()
-    let targets = id("tv_tab_title").depth(14).find()
-
-    //console.log("正在检测科目：")
+    let targets = ThisPageFilter(className("android.widget.TextView").depth("14").id("com.lanjiyin.lanjiyin:id/tv_tab_title").find())
     for (let i = 0; i < targets.length; i++) {
-        //console.log(targets[i].text())
+        console.log(targets[i].text())
     }
 }
 
 function read_terms() {  //读取所有学期： 大一 大二
-    sub = id("tv_tab_title").untilFind()
     let targets = ThisPageFilter(className("android.widget.TextView").depth("25").id("com.lanjiyin.lanjiyin:id/tv_tab_title").find())
 
-    let ThisPageFilters = targets
-    //console.log("正在检测科目：")
+    for (let i = 0; i < targets.length; i++) {
 
-    for (let i = 0; i < ThisPageFilters.length; i++) {
-        //console.log(visibleTargets[i].text())
-
-        let b = ThisPageFilters[i].bounds();
-        console.log(ThisPageFilters[i].text())
+        let b = targets[i].bounds();
+        console.log(targets[i].text())
 
         //visibleTargets[i].click()
         //sleep(2000)
@@ -151,19 +143,7 @@ function sim_click(txt, need_swap = false) {    //模拟点击
     }
 }
 
-/*
-function item_layout() {
-    let item = className("android.widget.LinearLayout").depth(36).find()
-    item = item.filter(item => {
-        let b = item.bounds()
-        return b.left > 0 && b.right < device.width
-    })
-
-    //console.log(item.length)
-}
-*/
-
-function get_item(fullid) {
+function get_item(fullid) {    //通用获取题目信息
     let items = [];
     var x = ThisPageFilter(className("android.widget.TextView").id(fullid).find())
     if (x.length == 0) {
@@ -176,7 +156,7 @@ function get_item(fullid) {
 
 }
 
-function mapping_dict() {
+function mapping_dict() {   // 题目信息映射字典
     return {
         normal: {
             cls: "com.lanjiyin.lanjiyin:id/tv_one_title",
@@ -211,7 +191,7 @@ function mapping_dict() {
             unit: "com.lanjiyin.lanjiyin:id/tv_child_title",
             mode: "com.lanjiyin.lanjiyin:id/tv_question_type",
             main_test: "com.lanjiyin.lanjiyin:id/tv_cailiao",
-            sub_test: "com.lanjiyin.lanjiyin:id/tv_question_title",
+            test: "com.lanjiyin.lanjiyin:id/tv_question_title",
             option: "com.lanjiyin.lanjiyin:id/item_tv_content",
             answer: "com.lanjiyin.lanjiyin:id/tv_answer_name",
             nine_point: "com.lanjiyin.lanjiyin:id/tv_restore",
@@ -224,7 +204,8 @@ function mapping_dict() {
         }
     }
 }
-function multi_A3A4_fetch() {
+
+function multi_A3A4_fetch() {   // 拉取多选题A3A4题目信息
     //console.log("开始拉取");
     let timestamp = getFormattedTimestamp();
     let test = {
@@ -233,7 +214,7 @@ function multi_A3A4_fetch() {
         unit: get_item(mapping_dict()['multi_A3A4']['unit']),
         mode: get_item(mapping_dict()['multi_A3A4']['mode']),
         main_test: get_item(mapping_dict()['multi_A3A4']['main_test']),
-        sub_test: get_item(mapping_dict()['multi_A3A4']['sub_test']),
+        test: get_item(mapping_dict()['multi_A3A4']['test']),
         option: get_item(mapping_dict()['multi_A3A4']['option']),
         answer: get_item(mapping_dict()['multi_A3A4']['answer']),
         nine_point: get_item(mapping_dict()['multi_A3A4']['nine_point']),
@@ -248,7 +229,7 @@ function multi_A3A4_fetch() {
 }
 
 
-function multi_B_fetch() {
+function multi_B_fetch() {   // 拉取多选题 B题目信息
     //console.log("开始拉取");
     let timestamp = getFormattedTimestamp();
     let test = {
@@ -270,7 +251,7 @@ function multi_B_fetch() {
     return test;
 }
 
-function getFormattedTimestamp() {
+function getFormattedTimestamp() {   // 获取格式化时间戳
     const now = new Date();
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, '0');
@@ -282,7 +263,7 @@ function getFormattedTimestamp() {
     return `${year}-${month}-${day}-${hours}-${minutes}-${seconds}-${milliseconds}`;
 }
 
-function normal_fetch() {
+function normal_fetch() {   // 拉取普通题目信息
     //console.log("开始拉取");
     let timestamp = getFormattedTimestamp();
     let test = {
@@ -303,7 +284,7 @@ function normal_fetch() {
     return test;
 }
 
-function main_fetch() {
+function main_fetch() {    // 拉取题目信息
 
     if (id("com.lanjiyin.lanjiyin:id/rl_selection").exists()) {
         console.log("带有下拉框的题目")
@@ -320,6 +301,36 @@ function main_fetch() {
     }
 }
 
+function hasNullValue(obj) {    // 检查对象
+    // 检查对象是否为 null  
+    if (obj === null) {
+        return true;
+    }
+
+    // 检查对象是否为数组  
+    if (Array.isArray(obj)) {
+        return obj.some(hasNullValue); // 对数组中的每个元素递归检查  
+    }
+
+    // 检查对象的每个属性  
+    if (typeof obj === 'object' && obj !== null) {
+        console.log(obj)
+        return Object.values(obj).some(hasNullValue); // 对对象的每个值递归检查  
+    }
+
+    // 如果不是对象或数组，返回 false  
+    return false;
+}
+
+function savejson(test) {         //  保存为json文件 到 /sdcard/tests/
+    let name = "/sdcard/tests/" + test.name + ".json"
+    record = test
+    const jsonData = JSON.stringify(test, null, 2); // 第二个参数用于格式化，2 表示缩进两个空格  
+    files.create(name);
+    files.write(name, jsonData)
+    console.log("\n####保存成功####\n\n\n")
+    return (jsonData)
+}
 
 function main() {
     //close_ad()
@@ -327,7 +338,12 @@ function main() {
     //sim_click("医学细胞生物学", true)
     //item_layout()
 
-    read_terms()
+    json = main_fetch();
+    if (hasNullValue(json)){
+        console.log("拉取到的题目信息包含空值")
+    }else{
+        console.log("拉取到的题目信息无空值")
+    }
 
 }
 
