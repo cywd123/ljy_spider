@@ -136,7 +136,7 @@ function sim_click(txt, need_swap = false) {    //模拟点击
         }
         if (count >= maxTry) {
             //console.log("未找到目标")
-            reset()
+            //reset()
             return false
         }
         //console.log(count >= maxTry ? "未找到目标" : "完成");
@@ -340,22 +340,42 @@ function main() {
 
     // 检查json需要修改
 
+    for (let i = 1; i <= 12; i++) {
+        try {
+            console.log("开始拉取题目信息")
+            let test = main_fetch()
 
-    // 自动跳转下一章节
-    swipe(1000, 1000, 700, 1000, 10);
-    sleep(100);
-    if (id("com.lanjiyin.lanjiyin:id/dialog_content").exists()) {
-        console.log("自动跳转下一章节")
-        sim_click("下一章节")
-        id("com.lanjiyin.lanjiyin:id/tv_num").findOne()
-        console.log("当前章节：" + id("com.lanjiyin.lanjiyin:id/tv_num").findOne().text())
-        id("com.lanjiyin.lanjiyin:id/cart_root_layout").findOne().click()
-        id("com.lanjiyin.lanjiyin:id/rb_look_comment").findOne().click()
-    } else {
-        console.log("下一题")
+            test.version="1.0"
+
+            console.log(test)
+            savejson(test)
+            // 自动跳转下一章节
+            swipe(1000, 1500, 700, 1500, 1);
+            sleep(200)
+            if (test.numb == test.all_numb || id("com.lanjiyin.lanjiyin:id/dialog_content").exists()) {
+                console.log("自动跳转下一章节")
+                sim_click("下一章节")
+                id("com.lanjiyin.lanjiyin:id/tv_num").findOne()
+                console.log("当前章节：" + id("com.lanjiyin.lanjiyin:id/tv_num").findOne().text())
+                id("com.lanjiyin.lanjiyin:id/cart_root_layout").findOne().click()
+                id(mapping_dict()['normal']['test']).findOne()
+                console.log("当前题目：" + id(mapping_dict()['normal']['test']).findOne().text())
+            } else {
+                console.log("下一题")
+            }
+
+            console.log("第" + i + "题")
+
+        } catch (error) {
+            console.log("第" + i + "题出错")
+            console.log(error)
+            break
+        }
+
     }
-
 
 }
 
+files.create("/sdcard/tests/");
 main();
+
