@@ -31,7 +31,7 @@ function start() {   //启动蓝基因,3秒后关闭广告
 
 }
 
-function visibleFilter(targets) {   //过滤可见控件
+function visibleFilter(input) {   //过滤可见控件
     if (input.length == 0) {
         return []
     }
@@ -288,10 +288,10 @@ function main_fetch() {    // 拉取题目信息
 
     if (id("com.lanjiyin.lanjiyin:id/rl_selection").exists()) {
         console.log("带有下拉框的题目")
-        if (id("com.lanjiyin.lanjiyin:id/tv_cailiao").exists()){
+        if (id("com.lanjiyin.lanjiyin:id/tv_cailiao").exists()) {
             console.log("A3A4题目")
             return multi_A3A4_fetch()
-        }else{
+        } else {
             console.log("B题目")
             return multi_B_fetch()
         }
@@ -338,12 +338,23 @@ function main() {
     //sim_click("医学细胞生物学", true)
     //item_layout()
 
-    json = main_fetch();
-    if (hasNullValue(json)){
-        console.log("拉取到的题目信息包含空值")
-    }else{
-        console.log("拉取到的题目信息无空值")
+    // 检查json需要修改
+
+
+    // 自动跳转下一章节
+    swipe(1000, 1000, 700, 1000, 10);
+    sleep(100);
+    if (id("com.lanjiyin.lanjiyin:id/dialog_content").exists()) {
+        console.log("自动跳转下一章节")
+        sim_click("下一章节")
+        id("com.lanjiyin.lanjiyin:id/tv_num").findOne()
+        console.log("当前章节：" + id("com.lanjiyin.lanjiyin:id/tv_num").findOne().text())
+        id("com.lanjiyin.lanjiyin:id/cart_root_layout").findOne().click()
+        id("com.lanjiyin.lanjiyin:id/rb_look_comment").findOne().click()
+    } else {
+        console.log("下一题")
     }
+
 
 }
 
