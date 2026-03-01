@@ -1,6 +1,13 @@
 //app.launchApp("蓝基因");
 //files.create("/sdcard/tests/");
 
+let location="/sdcard/ljy/理论知识/"  //路径结尾必须有/ 否则会报错
+
+files.create("/sdcard/ljy/");
+
+files.create(location);
+
+
 function close_ad() {   //关闭开屏广告
     if (id("close").exists()) {
         //console.log("Close AD")
@@ -322,8 +329,9 @@ function hasNullValue(obj) {    // 检查对象
     return false;
 }
 
-function savejson(test) {         //  保存为json文件 到 /sdcard/tests/
-    let name = "/sdcard/tests/" + test.name + ".json"
+function savejson(test) {         //  保存为json文件 到 location
+    let name = location + test.name + ".json"
+    console.log("保存文件路径：",name)
     record = test
     const jsonData = JSON.stringify(test, null, 2); // 第二个参数用于格式化，2 表示缩进两个空格  
     files.create(name);
@@ -340,7 +348,7 @@ function main() {
 
     // 检查json需要修改
 
-    for (let i = 1; i <= 12; i++) {
+    for (let i = 1; i <= 2; i++) {
         try {
             console.log("开始拉取题目信息")
             let test = main_fetch()
@@ -376,6 +384,6 @@ function main() {
 
 }
 
-files.create("/sdcard/tests/");
+
 main();
 
