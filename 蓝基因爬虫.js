@@ -1,7 +1,7 @@
-//app.launchApp("蓝基因");
-//files.create("/sdcard/tests/");
 
-let location="/sdcard/ljy/理论知识/"  //路径结尾必须有/ 否则会报错
+version = "1.0.0"
+
+let location = "/sdcard/ljy/大四/"  //路径结尾必须有/ 否则会报错
 
 files.create("/sdcard/ljy/");
 
@@ -293,9 +293,9 @@ function normal_fetch() {   // 拉取普通题目信息
 
 function main_fetch() {    // 拉取题目信息
 
-    if (id("com.lanjiyin.lanjiyin:id/rl_selection").exists()) {
+    if (id("com.lanjiyin.lanjiyin:id/rl_selection").exists() && visibleFilter(id("com.lanjiyin.lanjiyin:id/rl_selection").find()).length > 0) {
         console.log("带有下拉框的题目")
-        if (id("com.lanjiyin.lanjiyin:id/tv_cailiao").exists()) {
+        if (id("com.lanjiyin.lanjiyin:id/tv_cailiao").exists() && visibleFilter(id("com.lanjiyin.lanjiyin:id/tv_cailiao").find()).length > 0) {
             console.log("A3A4题目")
             return multi_A3A4_fetch()
         } else {
@@ -331,7 +331,7 @@ function hasNullValue(obj) {    // 检查对象
 
 function savejson(test) {         //  保存为json文件 到 location
     let name = location + test.name + ".json"
-    console.log("保存文件路径：",name)
+    console.log("保存文件路径：", name)
     record = test
     const jsonData = JSON.stringify(test, null, 2); // 第二个参数用于格式化，2 表示缩进两个空格  
     files.create(name);
@@ -348,12 +348,12 @@ function main() {
 
     // 检查json需要修改
 
-    for (let i = 1; i <= 2; i++) {
+    for (let i = 1; ; i++) {
         try {
             console.log("开始拉取题目信息")
             let test = main_fetch()
 
-            test.version="1.0"
+            test.version = version
 
             console.log(test)
             savejson(test)
@@ -362,7 +362,10 @@ function main() {
             sleep(200)
             if (test.numb == test.all_numb || id("com.lanjiyin.lanjiyin:id/dialog_content").exists()) {
                 console.log("自动跳转下一章节")
-                sim_click("下一章节")
+                if (!sim_click("下一章节")) {
+                    console.log("点击失败,退出")
+                    break
+                }
                 id("com.lanjiyin.lanjiyin:id/tv_num").findOne()
                 console.log("当前章节：" + id("com.lanjiyin.lanjiyin:id/tv_num").findOne().text())
                 id("com.lanjiyin.lanjiyin:id/cart_root_layout").findOne().click()
@@ -386,4 +389,5 @@ function main() {
 
 
 main();
+
 

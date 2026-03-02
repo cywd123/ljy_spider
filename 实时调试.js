@@ -1,91 +1,159 @@
+function sim_click(txt, need_swap = false) {    //模拟点击
+    if (!need_swap) {
+        let btn = text(txt).exists() ? visibleFilter(text(txt).find())[0] : false
+        if (btn) {
+            ////console.log(btn)
+            let b = btn.bounds();
+            click(b.centerX(), b.centerY());
+            //console.log("点击成功")
+            return true
+        }
+        else {
+            console.log("未找到按钮")
+            return false
+        }
+    } else {
+        const maxTry = 20;
+        let count = 0;
+        while (count < maxTry) {
+            let btn = text(txt).findOnce();
+            if (btn) {
+                let b = btn.bounds();
+                // 检查控件是否在可见屏幕内（上下边界在屏幕范围内）
+                if (b.top < device.height && b.bottom > 0) {
+                    click(b.centerX(), b.centerY());
+                    //console.log("点击成功");
+                    return true
+                }
+            }
+            // 未找到可见控件则滑动
+            swipe(device.width / 2, device.height * 0.8, device.width / 2, device.height * 0.3, 500);
+            count++;
+            sleep(1000); // 增加等待时间，确保控件加载
+        }
+        if (count >= maxTry) {
+            //console.log("未找到目标")
+            //reset()
+            return false
+        }
+        //console.log(count >= maxTry ? "未找到目标" : "完成");
+    }
+}
+
 function ThisPageFilter(input) {   //过滤可见控件
     if (input.length == 0) {
         return []
     }
     let ThisPageFilters = input.filter(target => {
         let b = target.bounds();
-        // 精准筛选屏幕内可见控件（X+Y轴判断）
-        return b.centerX() > 0 && b.centerX() < device.width 
-            && b.centerY() > 0 && b.centerY() < device.height;
-    });
+        let tmp = b.centerX() > 0 && b.centerX() < device.width
 
-    console.log("原始控件数量：", input.length)
-    console.log("当前页面可见控件数量：", ThisPageFilters.length)
-    return ThisPageFilters
-}
-
-/**
- * 获取组件的完整层级路径
- * @param {UiObject} component - 目标控件
- * @returns {string} 完整路径（格式：className.id.className.id...）
- */
-function getComponentFullPath(component) {
-    try {
-        const pathSegments = [];
-        let currentNode = component;
-        
-        // 从当前组件向上遍历所有父节点，直到根节点
-        while (currentNode) {
-            const cls = currentNode.className() || "未知类名";
-            const id = currentNode.id() || ""; // 无ID则为空字符串
-            // 拼接当前节点的 "类名.ID" 片段（无ID则仅显示类名）
-            const segment = id ? `${cls}.${id}` : cls;
-            pathSegments.unshift(segment); // 从头部插入，保证路径从根到当前节点
-            
-            // 获取父节点，无父节点则终止循环
-            currentNode = currentNode.parent();
-            if (!currentNode) break;
+        if (!tmp) {
+            return false
         }
 
-        // 拼接所有片段为完整路径
-        return pathSegments.join(".");
-    } catch (e) {
-        return `获取路径失败：${e.message}`;
-    }
+        let root = target
+        while (root && !root.isScrollable() && root.parent()) {
+            root = root.parent();
+        }
+        return tmp && root.visibleToUser();
+    });
+
+    //console.log("原始控件数量：", input.length)
+    //console.log("当前页面可见控件数量：", ThisPageFilters.length)
+    return ThisPageFilters
+
 }
 
-/**
- * 遍历所有组件并打印其 text、位置、depth、id、完整层级路径
- */
-function logAllComponentText() {
-    try {
-        // 获取屏幕上所有可见的 TextView 组件
-        const allComponents = ThisPageFilter(className("android.widget.TextView").find())
+function visibleFilter(input) {   //过滤可见控件
+    if (input.length == 0) {
+        return []
+    }
+    let ThisPageFilters = input.filter(target => {
+        let b = target.bounds();
+        let tmp = b.centerX() > 0 && b.centerX() < device.width && b.centerY() > 0 && b.centerY() < device.height
 
-        // 打印组件总数
-        console.log(`===== 共找到 ${allComponents.length} 个可见 TextView 组件 =====`);
+        if (!tmp) {
+            return false
+        }
 
-        // 遍历每个组件
-        allComponents.forEach((component, index) => {
-            try {
-                // 获取各属性，处理 null/undefined 情况
-                const componentText = component.text() || "（无文本）";
-                const componentBounds = component.bounds() || "（无位置信息）";
-                const componentDepth = component.depth() || "（无层级信息）";
-                const componentId = component.id() || "（无ID）";
-                const componentFullPath = getComponentFullPath(component); // 获取完整层级路径
-                
-                // 格式化打印信息，结构清晰
-                console.log(`[${index + 1}] 
-  文本：${componentText}
-  ID：${componentId}
-  层级深度：${componentDepth}
-  位置：${componentBounds}
-  完整层级路径：${componentFullPath}`);
-                // 分隔线，方便区分不同组件
-                console.log("----------------------------------------");
-            } catch (e) {
-                // 个别组件获取属性失败时的容错
-                console.log(`[${index + 1}] 获取组件信息失败：${e.message}`);
-                console.log("----------------------------------------");
+        let root = target
+        while (root && !root.isScrollable() && root.parent()) {
+            root = root.parent();
+        }
+        return tmp && root.visibleToUser();
+    });
+
+    //console.log("原始控件数量：", input.length)
+    //console.log("当前页面可见控件数量：", ThisPageFilters.length)
+    return ThisPageFilters
+
+}
+
+function read_subject() {   //读取所有题库： 期末考试（西医）、水平测试
+    tmp = []
+    let targets = ThisPageFilter(className("android.widget.TextView").depth("14").id("com.lanjiyin.lanjiyin:id/tv_tab_title").find())
+    for (let i = 0; i < targets.length; i++) {
+        //console.log(targets[i].text())
+        tmp.push(targets[i].text())
+    }
+    return tmp
+}
+
+function read_terms() {  //读取所有学期： 大一 大二  
+    tmp = []
+    let targets = ThisPageFilter(className("android.widget.TextView").depth("25").id("com.lanjiyin.lanjiyin:id/tv_tab_title").find())
+    for (let i = 0; i < targets.length; i++) {
+        //console.log(targets[i].text())
+        tmp.push(targets[i].text())
+    }
+    return tmp
+}
+
+function read_Qtype() {  //读取所有题型： 单选题 多选题 判断题 填空题
+    tmp = []
+    let targets = ThisPageFilter(className("android.widget.TextView").depth("31").id("com.lanjiyin.lanjiyin:id/tv_tab_title").find())
+    for (let i = 0; i < targets.length; i++) {
+        //console.log(targets[i].text())
+        tmp.push(targets[i].text())
+    }
+    return tmp
+}
+
+read_Qtype()
+
+function init_work_query() {  //初始化工作查询
+    work_query = []
+    console.log(read_subject(), read_terms(), read_Qtype())
+    for (let i = 0; i < read_subject().length; i++) {
+        sim_click(read_subject()[i])
+        className("android.widget.TextView").depth("25").id("com.lanjiyin.lanjiyin:id/tv_tab_title").findOne()
+        for (let j = 0; j < read_terms().length; j++) {
+            sim_click(read_terms()[j])
+            className("android.widget.TextView").depth("31").id("com.lanjiyin.lanjiyin:id/tv_tab_title").findOne()
+            for (let k = 0; k < read_Qtype().length; k++) {
+                sim_click(read_Qtype()[k])
+                id("com.lanjiyin.lanjiyin:id/tv_title").untilFind()
+                work_query.push({
+                    "subject": read_subject()[i],
+                    "term": read_terms()[j],
+                    "Qtype": read_Qtype()[k]
+                })
+                console.log(work_query[work_query.length - 1])
             }
-        });
-
-        console.log("===== 组件遍历完成 =====");
-    } catch (mainError) {
-        console.error("遍历组件时发生错误：", mainError.message);
+        }
     }
 }
 
-// 执行主函数
-logAllComponentText();
+//init_work_query()
+
+/*
+//id("com.lanjiyin.lanjiyin:id/item_layout") 显示所有的text
+let targets = id("com.lanjiyin.lanjiyin:id/tv_title").untilFind()
+console.log(targets.length)
+for (let i = 0; i < targets.length; i++) {
+    console.log(targets[i].text())
+}
+//*/
+
+console.log(visibleFilter(id("com.lanjiyin.lanjiyin:id/rl_selection").find()).length)
