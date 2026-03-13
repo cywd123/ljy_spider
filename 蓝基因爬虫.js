@@ -1,7 +1,6 @@
+ver = "1.1.0"
 
-version = "1.0.0"
-
-let location = "/sdcard/ljy/大四/"  //路径结尾必须有/ 否则会报错
+let location = "/sdcard/ljy/test/"  //路径结尾必须有/ 否则会报错
 
 files.create("/sdcard/ljy/");
 
@@ -150,9 +149,9 @@ function sim_click(txt, need_swap = false) {    //模拟点击
     }
 }
 
-function get_item(fullid, depth = -1) {    //通用获取题目信息
+function get_item(fullid, depth = "-1") {    //通用获取题目信息
     let items = [];
-    if (depth != -1) {
+    if (depth != "-1") {
         var x = ThisPageFilter(className("android.widget.TextView").id(fullid).depth(depth).find())
     } else {
         var x = ThisPageFilter(className("android.widget.TextView").id(fullid).find())
@@ -184,45 +183,45 @@ function getFormattedTimestamp() {   // 获取格式化时间戳
 function mapping_dict() {   // 题目信息映射字典
     return {
         'numb': {    // 题目编号
-            'default': 'com.lanjiyin.lanjiyin:id/tv_progress_current',
+            'default': ['com.lanjiyin.lanjiyin:id/tv_progress_current', '-1'],
         },
         'all_numb': {  // 当前单元总题目数
-            'default': 'com.lanjiyin.lanjiyin:id/tv_progress_max',
+            'default': ['com.lanjiyin.lanjiyin:id/tv_progress_max', '-1'],
         },
         'cls': {   // 课程名称
-            'default': 'com.lanjiyin.lanjiyin:id/tv_one_title',
+            'default': ['com.lanjiyin.lanjiyin:id/tv_one_title', '-1'],
         },
         'unit': {   // 单元名称
-            'default': 'com.lanjiyin.lanjiyin:id/tv_child_title',
+            'default': ['com.lanjiyin.lanjiyin:id/tv_child_title', '-1'],
         },
         'mode': {   // 题目类型
-            'default': 'com.lanjiyin.lanjiyin:id/tv_question_type',
+            'default': ['com.lanjiyin.lanjiyin:id/tv_question_type', '-1'],
         },
         'main_test': { // 主题目 （A3A4）
-            'multi_A3A4': 'com.lanjiyin.lanjiyin:id/tv_cailiao',
+            'multi_A3A4': ['com.lanjiyin.lanjiyin:id/tv_cailiao', '-1'],
         },
         'test': {   // 题目内容
-            'default': 'com.lanjiyin.lanjiyin:id/tv_question_title',
+            'default': ['com.lanjiyin.lanjiyin:id/tv_question_title', '-1'],
         },
         'option': {   // 题目选项
-            'default': 'com.lanjiyin.lanjiyin:id/item_tv_content',
-            'multi_B': 'com.lanjiyin.lanjiyin:id/tv_option'
+            'default': ['com.lanjiyin.lanjiyin:id/item_tv_content', '-1'],
+            'multi_B': ['com.lanjiyin.lanjiyin:id/tv_option', '-1'],
         },
         'answer': {   // 题目答案
-            'default': 'com.lanjiyin.lanjiyin:id/tv_answer_name',
-            'jianda': 'com.lanjiyin.lanjiyin:id/tv_top_explain',
+            'default': ['com.lanjiyin.lanjiyin:id/tv_answer_name', '-1'],
+            'jianda': ['com.lanjiyin.lanjiyin:id/tv_top_explain', '22'],
         },
         'nine_point': {   // 第9版考点还原
-            'default': 'com.lanjiyin.lanjiyin:id/tv_restore',
+            'default': ['com.lanjiyin.lanjiyin:id/tv_restore', '-1'],
         },
         'ten_point': {   // 第10版考点还原
-            'default': 'com.lanjiyin.lanjiyin:id/tv_recovery',
+            'default': ['com.lanjiyin.lanjiyin:id/tv_recovery', '-1'],
         },
         'discuss': { // 题目解析
-            'default': 'com.lanjiyin.lanjiyin:id/tv_explain',
+            'default': ['com.lanjiyin.lanjiyin:id/tv_explain', '-1'],
         },
         'last_update': {  // 题目最近更新时间
-            'default': 'com.lanjiyin.lanjiyin:id/tv_question_time',
+            'default': ['com.lanjiyin.lanjiyin:id/tv_question_time', '-1'],
         }
     }
 }
@@ -235,7 +234,7 @@ function query_dict(qtype = "default", key = "default") {   // 查询题目信�
 function mapping_dict_question(qtype = "default") {   // 题目信息映射字典（根据题目类型）
     switch (qtype) {
         case 'jianda':
-            return ['numb', 'all_numb', 'cls', 'unit', 'mode', 'test', 'answer']
+            return ['numb', 'all_numb', 'cls', 'unit', 'mode', 'test', 'option', 'answer', 'nine_point', 'ten_point', 'discuss', 'last_update']
         case 'multi_A3A4':
             return ['numb', 'all_numb', 'cls', 'unit', 'mode', 'main_test', 'test', 'option', 'answer', 'nine_point', 'ten_point', 'discuss', 'last_update']
         default:
@@ -267,8 +266,9 @@ function fetch_question(qtype = "default") {   // 拉取题目信息
     let timestamp = getFormattedTimestamp();
     let test = {};
     test['name'] = timestamp;
+    test['version'] = ver;
     for (let key of keys) {
-        test[key] = get_item(query_dict(qtype, key));
+        test[key] = get_item(query_dict(qtype, key)[0], query_dict(qtype, key)[1]);
     }
     return after_fetch(test, qtype);
 }
@@ -292,7 +292,7 @@ function main_fetch() {    // 拉取题目信息
     }
 
     // 条件3：简答题
-    if (id("com.lanjiyin.lanjiyin:id/tv_question_type").findOne().text() === "简答题") {
+    if (ThisPageFilter(id("com.lanjiyin.lanjiyin:id/tv_question_type").find())[0].text() == "简答题") {
         console.log("标题题目类型：简答题");
         return fetch_question('jianda');
     }
@@ -301,8 +301,6 @@ function main_fetch() {    // 拉取题目信息
     console.log("普通题目");
     return fetch_question('normal');
 }
-
-console.log(main_fetch());
 
 
 function hasNullValue(obj) {    // 检查对象
@@ -345,17 +343,15 @@ function main() {
 
     // 检查json需要修改
 
-    for (let i = 1; ; i++) {
+    for (let i = 1; i <= 10; i++) {
         try {
             console.log("开始拉取题目信息")
             let test = main_fetch()
 
-            test.version = version
-
             console.log(test)
             savejson(test)
             // 自动跳转下一章节
-            swipe(1000, 1500, 700, 1500, 1);
+            swipe(1200, 1500, 300, 1500, 1);
             sleep(200)
             if (test.numb == test.all_numb || id("com.lanjiyin.lanjiyin:id/dialog_content").exists()) {
                 console.log("自动跳转下一章节")
@@ -366,8 +362,8 @@ function main() {
                 id("com.lanjiyin.lanjiyin:id/tv_num").findOne()
                 console.log("当前章节：" + id("com.lanjiyin.lanjiyin:id/tv_num").findOne().text())
                 id("com.lanjiyin.lanjiyin:id/cart_root_layout").findOne().click()
-                id(mapping_dict()['normal']['test']).findOne()
-                console.log("当前题目：" + id(mapping_dict()['normal']['test']).findOne().text())
+                id(query_dict("default", "test")).findOne()
+                console.log("当前题目：" + id(query_dict("default", "test")).findOne().text())
             } else {
                 console.log("下一题")
             }
@@ -385,7 +381,7 @@ function main() {
 }
 
 
-//main();
+main();
 
 
 
