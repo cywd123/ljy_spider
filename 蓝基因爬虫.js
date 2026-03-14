@@ -1,6 +1,6 @@
 ver = "1.1.0"
 
-let location = "/sdcard/ljy/test/"  //路径结尾必须有/ 否则会报错
+let location = "/sdcard/ljy/水平技能/"  //路径结尾必须有/ 否则会报错
 
 files.create("/sdcard/ljy/");
 
@@ -233,8 +233,6 @@ function query_dict(qtype = "default", key = "default") {   // 查询题目信�
 
 function mapping_dict_question(qtype = "default") {   // 题目信息映射字典（根据题目类型）
     switch (qtype) {
-        case 'jianda':
-            return ['numb', 'all_numb', 'cls', 'unit', 'mode', 'test', 'option', 'answer', 'nine_point', 'ten_point', 'discuss', 'last_update']
         case 'multi_A3A4':
             return ['numb', 'all_numb', 'cls', 'unit', 'mode', 'main_test', 'test', 'option', 'answer', 'nine_point', 'ten_point', 'discuss', 'last_update']
         default:
@@ -246,6 +244,9 @@ function after_fetch(test, qtype = "default") {   // 拉取题目信息后处理
     var outtest = test;
     switch (qtype) {
         case 'jianda':
+            outtest['last_update'] = outtest['last_update'].replace("内容持续校对升级，最近更新时间：", "");
+            outtest['numb'] = outtest['numb'].replace(" ", "").split("/")[0];
+            outtest['all_numb'] = outtest['all_numb'].replace(" ", "").split("/")[1];
             return outtest;
         default:
             outtest['answer'] = outtest['answer'].match(/[A-Z]/g)?.join('');
@@ -343,7 +344,7 @@ function main() {
 
     // 检查json需要修改
 
-    for (let i = 1; i <= 10; i++) {
+    for (let i = 1; ; i++) {
         try {
             console.log("开始拉取题目信息")
             let test = main_fetch()
@@ -351,7 +352,7 @@ function main() {
             console.log(test)
             savejson(test)
             // 自动跳转下一章节
-            swipe(1200, 1500, 300, 1500, 1);
+            swipe(1000, 1500, 700, 1500, 1);
             sleep(200)
             if (test.numb == test.all_numb || id("com.lanjiyin.lanjiyin:id/dialog_content").exists()) {
                 console.log("自动跳转下一章节")
@@ -359,11 +360,11 @@ function main() {
                     console.log("点击失败,退出")
                     break
                 }
-                id("com.lanjiyin.lanjiyin:id/tv_num").findOne()
+                id("com.lanjiyin.lanjiyin:id/tv_num").findOne()  // 等待章节出现
                 console.log("当前章节：" + id("com.lanjiyin.lanjiyin:id/tv_num").findOne().text())
-                id("com.lanjiyin.lanjiyin:id/cart_root_layout").findOne().click()
-                id(query_dict("default", "test")).findOne()
-                console.log("当前题目：" + id(query_dict("default", "test")).findOne().text())
+                id("com.lanjiyin.lanjiyin:id/cart_root_layout").findOne().click() // 点击第1个题目
+                console.log("已点击第1个题目")
+                id(query_dict("default", "test")[0]).findOne()  // 等待题目出现
             } else {
                 console.log("下一题")
             }
