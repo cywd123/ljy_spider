@@ -7,3 +7,6 @@
 2. 屏幕大小：1440* 2500 380DPI
 3. 脚本环境：AutojsX
 4. Vscode插件：Auto.js-Autox.js-VSCodeExt
+
+# 灵感来源
+wjixiang/ykb_copyer
