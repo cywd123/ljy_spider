@@ -10,3 +10,6 @@
 
 # 灵感来源
 wjixiang/ykb_copyer
+
+# 收录题库地址
+https://github.com/cywd123/ljy_QBank
